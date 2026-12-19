@@ -16,18 +16,15 @@
 @media(max-width:760px){.wrap{padding:12px 12px 40px}.hero{padding:24px 20px;border-radius:20px}.grid,.scenario-grid{grid-template-columns:1fr}.timeline{grid-template-columns:1fr;gap:8px}.step{text-align:left;padding:8px 0 8px 58px;min-height:65px}.dot{position:absolute;left:0;top:7px}.step:not(:last-child):after{left:20px;top:47px;width:3px;height:38px}.schedule{grid-template-columns:repeat(2,1fr)}}
 @media print{body{background:white}.wrap{max-width:none;padding:0}.hero{box-shadow:none;border-radius:0}.card{box-shadow:none}.actions,.settings,.delay-pills,.foot{display:none!important}.print-only{display:block}}
 .install-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.install-btn{background:#fff;color:#a80f20;border:0;border-radius:12px;padding:11px 16px;font-weight:900;cursor:pointer}.install-note{font-size:12px;opacity:.82}.modal-backdrop{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,18,30,.62);backdrop-filter:blur(5px)}.modal-backdrop.show{display:flex}.install-modal{width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.3)}.install-modal h2{margin:0 0 8px}.device-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}.device-tabs button{border:1px solid #d8dce5;background:#fff;border-radius:999px;padding:8px 12px;font-weight:800;cursor:pointer}.device-tabs button.active{background:#fff1f2;border-color:var(--red);color:var(--red)}.install-steps{margin:0;padding-left:22px}.install-steps li{margin:10px 0}.modal-close{float:right;border:0;background:#f0f1f4;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}.offline-ready{display:none;margin-top:10px;font-size:12px;font-weight:800;color:#e7ffe9}.offline-ready.show{display:block}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;padding:4px 2px}.topbar h1{font-size:clamp(21px,4vw,29px);margin:0}.topbar-actions{display:flex;align-items:center;gap:8px}.topbar .install-btn{background:#fff;color:var(--red);border:1px solid #e6aab1;padding:9px 13px}.topbar .offline-ready{color:var(--green);margin:0}.output-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.output-actions .btn{padding:10px 15px}@media(max-width:600px){.topbar{align-items:flex-start}.topbar-actions{flex-direction:column;align-items:flex-end}.topbar .install-btn{font-size:12px;padding:8px 10px}}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <section class="hero">
-    <div class="eyebrow">投保進度 × 配息期別</div>
-    <h1>早幾天送件，可能就不必多等一個月</h1>
-    <p>從送件、核保、簽收回條、契撤期到首次投資配置，快速看出客戶可能趕上哪一期基準日。</p>
-    <div class="notice"><b>試算邏輯</b><span>簽收回條交回後翌日起算契撤期；契撤屆滿後，於下一個可配置日進行首次投資配置，配置日不晚於基準日才視為趕上該期。</span></div>
-    <div class="install-row"><button class="install-btn" id="installBtn">安裝到手機／平板／電腦</button><span class="install-note">安裝後可像 App 一樣從主畫面開啟</span></div>
-    <div class="offline-ready" id="offlineReady">✓ 已可離線開啟</div>
-  </section>
+  <header class="topbar">
+    <h1>投保時程試算器</h1>
+    <div class="topbar-actions"><button class="install-btn" id="installBtn">安裝到裝置</button><span class="offline-ready" id="offlineReady">✓ 可離線使用</span></div>
+  </header>
 
   <section class="grid">
     <div class="card">
@@ -72,14 +69,7 @@
       <article class="scenario later"><h3 id="laterTitle">晚 7 天送件</h3><div class="period" id="laterPeriod">—</div><div id="laterDetail" class="sub-result">—</div></article>
     </div>
     <div class="diff" id="diff"><strong id="diffTitle"></strong><div id="diffText"></div></div>
-  </section>
-
-  <section class="card sales">
-    <h2>⑤ 可直接對客戶說</h2>
-    <div class="quote" id="salesCopy">「送件並不等於立刻投入，還要經過核保、簽收回條與契撤期。現在先完成，才比較有機會趕上較近的基準日。」</div>
-    <button class="btn copy" id="copyBtn">複製說明文字</button>
-    <button class="btn copy" id="imageBtn">存成圖片</button>
-    <button class="btn copy" onclick="window.print()">列印／存成 PDF</button>
+    <div class="output-actions"><button class="btn secondary" id="imageBtn">存成圖片</button><button class="btn secondary" onclick="window.print()">列印／存成 PDF</button></div>
   </section>
 
   <details class="card settings">
@@ -132,15 +122,13 @@ function calculate(){let submit=selectedDate();let min=Math.max(1,Number($('#min
  $('#laterTitle').textContent=`晚 ${delayDays} 天送件`;$('#laterPeriod').textContent=monthLabel(later.baseline);$('#laterDetail').textContent=`預估配置 ${fmt(later.allocation,false)}，基準日 ${fmt(later.baseline,false)}，付款日 ${fmt(later.payment,false)}`;
  const months=(later.baseline.getFullYear()-safe.baseline.getFullYear())*12+later.baseline.getMonth()-safe.baseline.getMonth();
  const diff=$('#diff');if(months>0){diff.classList.add('show');$('#diffTitle').textContent=`晚 ${delayDays} 天，可能晚 ${months} 期`;$('#diffText').textContent=`若客戶延後送件，預估基準日將由 ${short(safe.baseline)} 順延至 ${short(later.baseline)}，資金投入與後續收益分配時間也可能跟著延後。`}else{diff.classList.remove('show')}
- const sales=months>0?`「依目前流程估算，現在送件可望趕上 ${short(safe.baseline)} 的基準日，預估 ${short(safe.payment)} 可以拿到款項；如果晚 ${delayDays} 天，可能順延到 ${short(later.baseline)} 的基準日，付款也可能延到 ${short(later.payment)}，等於晚一期。若方向已經確認，建議先把送件流程完成。」`:`「依目前流程估算，現在送件可望趕上 ${short(safe.baseline)} 的基準日，預估 ${short(safe.payment)} 可以拿到款項。雖然晚 ${delayDays} 天試算仍在同一期，但核保、補件與簽收時間都可能變動，提早完成可以多保留一些緩衝。」`;
- $('#salesCopy').textContent=sales;
 }
 function roundRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function wrapText(ctx,text,x,y,maxWidth,lineHeight,maxLines=99){const chars=[...text];let line='',lines=[];for(const ch of chars){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch}else line=test}if(line)lines.push(line);if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+'…'}lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight));return y+lines.length*lineHeight}
 function exportImage(){
  if(!lastCalculation)calculate();const {submit,min,max,fast,safe,later,delayDays}=lastCalculation;
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const c=canvas.getContext('2d');
- c.fillStyle='#f5f6f8';c.fillRect(0,0,1080,1350);
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1120;const c=canvas.getContext('2d');
+ c.fillStyle='#f5f6f8';c.fillRect(0,0,1080,1120);
  const g=c.createLinearGradient(0,0,1080,360);g.addColorStop(0,'#991324');g.addColorStop(.62,'#cf2939');g.addColorStop(1,'#e55b50');c.fillStyle=g;c.fillRect(0,0,1080,330);
  c.fillStyle='rgba(255,255,255,.10)';c.beginPath();c.arc(970,40,230,0,Math.PI*2);c.fill();
  c.fillStyle='#fff';c.font='800 30px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('投保進度 × 配息期別',64,76);
@@ -156,13 +144,11 @@ function exportImage(){
  labels.forEach((label,i)=>{const x=startX+gap*i;c.fillStyle='#fff';c.beginPath();c.arc(x,lineY,29,0,Math.PI*2);c.fill();c.strokeStyle='#cf202f';c.lineWidth=5;c.stroke();c.fillStyle='#cf202f';c.font='900 21px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.textAlign='center';c.fillText(String(i+1),x,lineY+8);c.fillStyle='#172033';c.font='800 20px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(label,x,lineY+62);c.fillStyle='#cf202f';c.font='900 22px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(short(dates[i]),x,lineY+96)});c.textAlign='left';
  const months=(later.baseline.getFullYear()-safe.baseline.getFullYear())*12+later.baseline.getMonth()-safe.baseline.getMonth();
  roundRect(c,46,875,988,170,24,months>0?'#7f1420':'#172033');c.fillStyle='#fff';c.font='900 35px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(months>0?`晚 ${delayDays} 天送件，可能晚 ${months} 期`:`晚 ${delayDays} 天，試算仍為同一期`,78,930);c.font='600 23px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';wrapText(c,months>0?`現在送件預估 ${short(safe.payment)} 付款；延後送件可能順延至 ${short(later.payment)}，客戶拿到款項的時間也會跟著延後。`:`目前試算仍在同一期，預估付款日同為 ${short(safe.payment)}；提早完成仍可保留更多作業緩衝。`,78,978,920,36,2);
- roundRect(c,46,1080,988,190,24,'#fff');c.fillStyle='#cf202f';c.font='900 24px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('客戶溝通重點',78,1125);c.fillStyle='#30394c';c.font='650 22px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';wrapText(c,$('#salesCopy').textContent,78,1168,920,34,3);
- c.fillStyle='#7b8494';c.font='500 17px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('本圖為時程估算，實際日期以保險公司及基金公司公告為準。',50,1320);
+ c.fillStyle='#7b8494';c.font='500 17px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('本圖為時程估算，實際日期以保險公司及基金公司公告為準。',50,1090);
  canvas.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`投保時程試算_${submit.getFullYear()-1911}-${submit.getMonth()+1}-${submit.getDate()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)},'image/png');
 }
 $('#calcBtn').onclick=calculate;$('#todayBtn').onclick=()=>{setToday();calculate()};$('#day').onchange=calculate;
 $('#delayPills').onclick=e=>{if(!e.target.dataset.days)return;delayDays=Number(e.target.dataset.days);$$('#delayPills button').forEach(b=>b.classList.toggle('active',b===e.target));calculate()};
-$('#copyBtn').onclick=async()=>{await navigator.clipboard.writeText($('#salesCopy').textContent);const b=$('#copyBtn');b.textContent='已複製';setTimeout(()=>b.textContent='複製說明文字',1400)};
 $('#imageBtn').onclick=exportImage;
 $('#resetSchedule').onclick=()=>{scheduleDays=defaultSchedule();localStorage.removeItem('policySchedule116-v2');renderSchedule();calculate()};
 initDateSelectors();renderSchedule();calculate();
@@ -180,7 +166,7 @@ $('#installBtn').onclick=async()=>{if(deferredInstallPrompt){deferredInstallProm
 $('#deviceTabs').onclick=e=>{if(e.target.dataset.device)showInstallSteps(e.target.dataset.device)};
 $('#modalClose').onclick=()=>$('#installModal').classList.remove('show');$('#installModal').onclick=e=>{if(e.target===$('#installModal'))$('#installModal').classList.remove('show')};
 showInstallSteps(detectedDevice());
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=4').then(()=>navigator.serviceWorker.ready).then(()=>$('#offlineReady').classList.add('show')).catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=5').then(()=>navigator.serviceWorker.ready).then(()=>$('#offlineReady').classList.add('show')).catch(()=>{})}
 </script>
 </body>
 </html>
