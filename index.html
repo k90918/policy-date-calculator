@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>投保時程與配息期別試算器</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#e7e9ef;--paper:#fff;--bg:#f4f5f8;--red:#cf202f;--red2:#a80f20;--gold:#c28a36;--green:#187a58;--amber:#a65d00;--shadow:0 12px 35px rgba(23,32,51,.09)}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff 0,#f5f6f8 260px);line-height:1.55}.wrap{max-width:1100px;margin:auto;padding:24px 18px 60px}.hero{position:relative;overflow:hidden;border-radius:26px;padding:32px;background:linear-gradient(135deg,#9f0d1d 0,#d12636 58%,#e75b4c 100%);color:white;box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;width:300px;height:300px;border:54px solid rgba(255,255,255,.08);border-radius:50%;right:-105px;top:-120px}.eyebrow{font-size:13px;letter-spacing:.14em;font-weight:800;opacity:.84}.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.14;margin:10px 0}.hero p{max-width:760px;margin:0;opacity:.9}.notice{display:flex;gap:10px;align-items:flex-start;margin-top:17px;padding:10px 13px;border-radius:12px;background:rgba(255,255,255,.13);font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 6px 20px rgba(23,32,51,.05)}.card h2{font-size:19px;margin:0 0 16px}.label{display:block;font-size:13px;font-weight:800;color:#475467;margin-bottom:7px}.date-row{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:9px}.date-box{display:flex;align-items:center;gap:6px;border:1px solid #d8dce5;background:#fff;border-radius:12px;padding:0 11px}.date-box select{min-width:0;width:100%;border:0;outline:0;background:transparent;font-size:16px;padding:12px 0;color:var(--ink)}.range-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:15px}.range-row input,.delay-pills button{font:inherit}.num{width:100%;border:1px solid #d8dce5;border-radius:11px;padding:11px 12px}.helper{font-size:12px;color:var(--muted);margin-top:8px}.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;transition:.18s}.btn:hover{transform:translateY(-1px)}.primary{background:var(--red);color:#fff;box-shadow:0 7px 18px rgba(207,32,47,.24)}.secondary{background:#f0f1f4;color:#30394c}.result-head{display:flex;justify-content:space-between;gap:14px;align-items:start}.badge{font-size:12px;font-weight:900;padding:5px 9px;border-radius:999px;background:#fff2f3;color:var(--red)}.big-result{font-size:34px;font-weight:950;color:var(--red);line-height:1.15;margin:10px 0 4px}.sub-result{font-size:14px;color:var(--muted)}.callout{margin-top:16px;padding:14px 15px;background:#fff8ed;border-left:4px solid #e79a22;border-radius:10px;color:#714300;font-weight:700}.timeline-card{margin-top:18px}.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:22px}.step{position:relative;text-align:center;padding:0 8px}.step:not(:last-child):after{content:"";position:absolute;top:20px;left:58%;width:84%;height:3px;background:#f0cbd0}.dot{position:relative;z-index:1;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;background:#fff1f2;color:var(--red);font-weight:950;border:2px solid #efb9c0}.step strong{display:block;font-size:14px}.step time{display:block;color:var(--red);font-weight:900;font-size:15px;margin:4px 0}.step small{color:var(--muted);font-size:11px}.comparison{margin-top:18px}.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scenario{border:1px solid var(--line);border-radius:16px;padding:17px;position:relative;overflow:hidden}.scenario.now{border-color:#f0b4bb;background:#fffafb}.scenario.later{background:#fbfbfc}.scenario h3{margin:0;font-size:16px}.scenario .period{font-size:27px;font-weight:950;margin:8px 0}.scenario.now .period{color:var(--red)}.diff{display:none;margin-top:14px;border-radius:14px;padding:16px;background:#7f1420;color:white}.diff.show{display:block}.diff strong{font-size:22px}.delay-pills{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.delay-pills button{border:1px solid #d8dce5;background:#fff;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:750}.delay-pills button.active{border-color:var(--red);background:#fff1f2;color:var(--red)}.sales{margin-top:18px;background:linear-gradient(135deg,#172033,#29344a);color:white}.sales h2{color:white}.quote{font-size:20px;font-weight:800;line-height:1.55;padding-left:16px;border-left:4px solid #ef5261}.copy{margin-top:13px;background:rgba(255,255,255,.12);color:white}.settings{margin-top:18px}.settings summary{cursor:pointer;font-weight:900}.schedule{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:16px}.month{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:11px;padding:9px 11px}.month span{font-size:13px;font-weight:800}.month input{width:54px;padding:6px;border:1px solid #d8dce5;border-radius:8px;text-align:center}.foot{margin-top:20px;font-size:12px;color:var(--muted)}.hidden{display:none}.print-only{display:none}
+@media(max-width:760px){.wrap{padding:12px 12px 40px}.hero{padding:24px 20px;border-radius:20px}.grid,.scenario-grid{grid-template-columns:1fr}.timeline{grid-template-columns:1fr;gap:8px}.step{text-align:left;padding:8px 0 8px 58px;min-height:65px}.dot{position:absolute;left:0;top:7px}.step:not(:last-child):after{left:20px;top:47px;width:3px;height:38px}.schedule{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:white}.wrap{max-width:none;padding:0}.hero{box-shadow:none;border-radius:0}.card{box-shadow:none}.actions,.settings,.delay-pills,.foot{display:none!important}.print-only{display:block}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">投保進度 × 配息期別</div>
+    <h1>早幾天送件，可能就不必多等一個月</h1>
+    <p>從送件、核保、簽收回條、契撤期到首次投資配置，快速看出客戶可能趕上哪一期基準日。</p>
+    <div class="notice"><b>試算邏輯</b><span>簽收回條交回後翌日起算契撤期；契撤屆滿後，於下一個可配置日進行首次投資配置，配置日不晚於基準日才視為趕上該期。</span></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>① 輸入送件日期</h2>
+      <label class="label">送件日（民國年）</label>
+      <div class="date-row">
+        <div class="date-box"><select id="rocYear"></select><span>年</span></div>
+        <div class="date-box"><select id="month"></select><span>月</span></div>
+        <div class="date-box"><select id="day"></select><span>日</span></div>
+      </div>
+      <div class="range-row">
+        <input class="num" id="minDays" type="number" min="1" max="60" value="15" aria-label="最快天數">
+        <span>至</span>
+        <input class="num" id="maxDays" type="number" min="1" max="60" value="20" aria-label="最慢天數">
+      </div>
+      <div class="helper">預估從送件到「保單簽收回條交回」所需的日曆天數，可自行調整。</div>
+      <div class="actions"><button class="btn primary" id="calcBtn">立即試算</button><button class="btn secondary" id="todayBtn">帶入今天</button></div>
+    </div>
+
+    <div class="card" aria-live="polite">
+      <div class="result-head"><h2>② 預估結果</h2><span class="badge">保守情境</span></div>
+      <div class="sub-result">預估簽收回條交回區間</div>
+      <div class="big-result" id="returnRange">—</div>
+      <div class="sub-result" id="allocationSummary">請先輸入日期試算</div>
+      <div class="callout" id="urgency">系統會自動判斷是否可能晚一期。</div>
+    </div>
+  </section>
+
+  <section class="card timeline-card">
+    <h2>③ 完整時程</h2>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section class="card comparison">
+    <h2>④ 現在送件 vs. 晚一點送件</h2>
+    <div class="helper">選擇客戶延後幾天，再比較可能落在哪一期。</div>
+    <div class="delay-pills" id="delayPills">
+      <button data-days="7" class="active">晚 7 天</button><button data-days="14">晚 14 天</button><button data-days="30">晚 30 天</button>
+    </div>
+    <div class="scenario-grid">
+      <article class="scenario now"><h3>現在送件</h3><div class="period" id="nowPeriod">—</div><div id="nowDetail" class="sub-result">—</div></article>
+      <article class="scenario later"><h3 id="laterTitle">晚 7 天送件</h3><div class="period" id="laterPeriod">—</div><div id="laterDetail" class="sub-result">—</div></article>
+    </div>
+    <div class="diff" id="diff"><strong id="diffTitle"></strong><div id="diffText"></div></div>
+  </section>
+
+  <section class="card sales">
+    <h2>⑤ 可直接對客戶說</h2>
+    <div class="quote" id="salesCopy">「送件並不等於立刻投入，還要經過核保、簽收回條與契撤期。現在先完成，才比較有機會趕上較近的基準日。」</div>
+    <button class="btn copy" id="copyBtn">複製說明文字</button>
+    <button class="btn copy" id="imageBtn">存成圖片</button>
+    <button class="btn copy" onclick="window.print()">列印／存成 PDF</button>
+  </section>
+
+  <details class="card settings">
+    <summary>進階設定：民國 116 年每月基準日</summary>
+    <div class="helper">目前已依你提供的全年表格預填：1/8、2/9、3/9、4/8、5/8、6/8、7/8、8/8、9/8、10/8、11/9、12/8。仍可依公司最新通知個別修正。</div>
+    <div class="schedule" id="schedule"></div>
+    <div class="actions"><button class="btn secondary" id="resetSchedule">恢復預設</button></div>
+  </details>
+
+  <p class="foot">本工具為業務溝通與時程估算，不代表保證核保、投資配置、收益分配或實際入帳日期；實際日期以保險公司及基金公司公告為準。</p>
+</main>
+<script>
+const $=s=>document.querySelector(s); const $$=s=>[...document.querySelectorAll(s)];
+const MS=86400000; let delayDays=7; let lastCalculation=null;
+function noonDate(y,m,d){return new Date(y,m-1,d,12)}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+Number(n));return x}
+function nextWeekday(d){const x=new Date(d);while(x.getDay()===0||x.getDay()===6)x.setDate(x.getDate()+1);return x}
+function fmt(d,withWeek=true){if(!d||isNaN(d))return '—';const w='日一二三四五六'[d.getDay()];return `民國 ${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日${withWeek?`（週${w}）`:''}`}
+function short(d){return `${d.getMonth()+1}/${d.getDate()}`}
+function monthLabel(d){return `民國 ${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月期`}
+function initDateSelectors(){const y=$('#rocYear'),m=$('#month');for(let r=114;r<=120;r++)y.add(new Option(r,r));for(let i=1;i<=12;i++)m.add(new Option(i,i));setToday();y.onchange=m.onchange=fillDays}
+function fillDays(){const y=Number($('#rocYear').value)+1911,m=Number($('#month').value),old=Number($('#day').value)||1,max=new Date(y,m,0).getDate();$('#day').innerHTML='';for(let i=1;i<=max;i++)$('#day').add(new Option(i,i));$('#day').value=Math.min(old,max)}
+function setToday(){const t=new Date();$('#rocYear').value=t.getFullYear()-1911;$('#month').value=t.getMonth()+1;fillDays();$('#day').value=t.getDate()}
+function selectedDate(){return noonDate(Number($('#rocYear').value)+1911,Number($('#month').value),Number($('#day').value))}
+function defaultSchedule(){return [8,9,9,8,8,8,8,8,8,8,9,8]}
+let scheduleDays=JSON.parse(localStorage.getItem('policySchedule116-v2')||'null')||defaultSchedule();
+function renderSchedule(){const box=$('#schedule');box.innerHTML='';scheduleDays.forEach((v,i)=>{const row=document.createElement('label');row.className='month';row.innerHTML=`<span>${i+1} 月基準日</span><span><input type="number" min="1" max="31" value="${v}" data-i="${i}"> 日</span>`;box.append(row)});$$('#schedule input').forEach(el=>el.onchange=()=>{scheduleDays[Number(el.dataset.i)]=Number(el.value);localStorage.setItem('policySchedule116-v2',JSON.stringify(scheduleDays));calculate()})}
+function baselines(){return scheduleDays.map((d,i)=>noonDate(2027,i+1,d))}
+function firstBaselineOnOrAfter(date){let list=baselines();let hit=list.find(x=>x>=date);if(hit)return hit; // 跨年暫沿用使用者提供的每月基準日規則
+ for(let m=0;m<12;m++){let x=noonDate(2028,m+1,scheduleDays[m]);if(x>=date)return x}return null}
+function scenario(submit,days){const returned=addDays(submit,days);const rescission=addDays(returned,10);const allocation=nextWeekday(addDays(rescission,1));const baseline=firstBaselineOnOrAfter(allocation);const payment=addDays(baseline,14);return{submit,returned,rescission,allocation,baseline,payment}}
+function calculate(){let submit=selectedDate();let min=Math.max(1,Number($('#minDays').value)||15),max=Math.max(min,Number($('#maxDays').value)||20);$('#maxDays').value=max;const fast=scenario(submit,min),safe=scenario(submit,max),later=scenario(addDays(submit,delayDays),max);
+ lastCalculation={submit,min,max,fast,safe,later,delayDays};
+ $('#returnRange').textContent=`${short(fast.returned)} ～ ${short(safe.returned)}`;
+ $('#allocationSummary').textContent=`保守估計首次投資配置：${fmt(safe.allocation)}；可望趕上 ${monthLabel(safe.baseline)}，預估付款日為 ${fmt(safe.payment)}。`;
+ const prev=baselines().filter(x=>x<safe.baseline).pop();const missDays=prev?Math.round((safe.allocation-prev)/MS):null;
+ $('#urgency').textContent=missDays!==null&&missDays<=10?`注意：保守情境的配置日比前一期基準日晚 ${missDays} 天，代表本次可能已晚一期。`:`目前保守情境可望趕上 ${short(safe.baseline)} 基準日；若流程延誤，仍可能順延至下一期。`;
+ const steps=[['送件日',submit,'開始核保流程'],['簽收回條交回',safe.returned,`預估 ${min}～${max} 天`],['契撤期屆滿',safe.rescission,'交回翌日起算 10 個日曆日'],['首次投資配置',safe.allocation,'以次一平日估算'],['目標基準日',safe.baseline,'配置日需不晚於基準日'],['預估付款日',safe.payment,'基準日後第 14 個日曆日']];
+ $('#timeline').innerHTML=steps.map((s,i)=>`<div class="step"><div class="dot">${i+1}</div><strong>${s[0]}</strong><time>${short(s[1])}</time><small>${s[2]}</small></div>`).join('');
+ $('#nowPeriod').textContent=monthLabel(safe.baseline);$('#nowDetail').textContent=`預估配置 ${fmt(safe.allocation,false)}，基準日 ${fmt(safe.baseline,false)}，付款日 ${fmt(safe.payment,false)}`;
+ $('#laterTitle').textContent=`晚 ${delayDays} 天送件`;$('#laterPeriod').textContent=monthLabel(later.baseline);$('#laterDetail').textContent=`預估配置 ${fmt(later.allocation,false)}，基準日 ${fmt(later.baseline,false)}，付款日 ${fmt(later.payment,false)}`;
+ const months=(later.baseline.getFullYear()-safe.baseline.getFullYear())*12+later.baseline.getMonth()-safe.baseline.getMonth();
+ const diff=$('#diff');if(months>0){diff.classList.add('show');$('#diffTitle').textContent=`晚 ${delayDays} 天，可能晚 ${months} 期`;$('#diffText').textContent=`若客戶延後送件，預估基準日將由 ${short(safe.baseline)} 順延至 ${short(later.baseline)}，資金投入與後續收益分配時間也可能跟著延後。`}else{diff.classList.remove('show')}
+ const sales=months>0?`「依目前流程估算，現在送件可望趕上 ${short(safe.baseline)} 的基準日，預估 ${short(safe.payment)} 可以拿到款項；如果晚 ${delayDays} 天，可能順延到 ${short(later.baseline)} 的基準日，付款也可能延到 ${short(later.payment)}，等於晚一期。若方向已經確認，建議先把送件流程完成。」`:`「依目前流程估算，現在送件可望趕上 ${short(safe.baseline)} 的基準日，預估 ${short(safe.payment)} 可以拿到款項。雖然晚 ${delayDays} 天試算仍在同一期，但核保、補件與簽收時間都可能變動，提早完成可以多保留一些緩衝。」`;
+ $('#salesCopy').textContent=sales;
+}
+function roundRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function wrapText(ctx,text,x,y,maxWidth,lineHeight,maxLines=99){const chars=[...text];let line='',lines=[];for(const ch of chars){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch}else line=test}if(line)lines.push(line);if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+'…'}lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight));return y+lines.length*lineHeight}
+function exportImage(){
+ if(!lastCalculation)calculate();const {submit,min,max,fast,safe,later,delayDays}=lastCalculation;
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const c=canvas.getContext('2d');
+ c.fillStyle='#f5f6f8';c.fillRect(0,0,1080,1350);
+ const g=c.createLinearGradient(0,0,1080,360);g.addColorStop(0,'#991324');g.addColorStop(.62,'#cf2939');g.addColorStop(1,'#e55b50');c.fillStyle=g;c.fillRect(0,0,1080,330);
+ c.fillStyle='rgba(255,255,255,.10)';c.beginPath();c.arc(970,40,230,0,Math.PI*2);c.fill();
+ c.fillStyle='#fff';c.font='800 30px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('投保進度 × 配息期別',64,76);
+ c.font='900 57px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('早幾天送件，',64,160);c.fillText('可能就不必多等一個月',64,230);
+ c.font='500 23px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillStyle='rgba(255,255,255,.88)';c.fillText(`送件日：${fmt(submit,false)}｜預估作業 ${min}～${max} 天`,64,286);
+ roundRect(c,46,366,988,260,26,'#fff');
+ c.fillStyle='#667085';c.font='700 22px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('保守情境預估',78,416);
+ c.fillStyle='#cf202f';c.font='900 50px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(`可望趕上 ${monthLabel(safe.baseline)}`,78,486);
+ c.fillStyle='#172033';c.font='700 24px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+ c.fillText(`簽收回條交回　${fmt(safe.returned,false)}`,78,544);c.fillText(`首次投資配置　${fmt(safe.allocation,false)}　｜　預估付款 ${fmt(safe.payment,false)}`,78,586);
+ const labels=['送件','回條交回','契撤屆滿','首次配置','基準日','付款日'],dates=[submit,safe.returned,safe.rescission,safe.allocation,safe.baseline,safe.payment];
+ const startX=82,gap=183,lineY=715;c.strokeStyle='#efc2c7';c.lineWidth=7;c.beginPath();c.moveTo(startX,lineY);c.lineTo(startX+gap*5,lineY);c.stroke();
+ labels.forEach((label,i)=>{const x=startX+gap*i;c.fillStyle='#fff';c.beginPath();c.arc(x,lineY,29,0,Math.PI*2);c.fill();c.strokeStyle='#cf202f';c.lineWidth=5;c.stroke();c.fillStyle='#cf202f';c.font='900 21px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.textAlign='center';c.fillText(String(i+1),x,lineY+8);c.fillStyle='#172033';c.font='800 20px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(label,x,lineY+62);c.fillStyle='#cf202f';c.font='900 22px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(short(dates[i]),x,lineY+96)});c.textAlign='left';
+ const months=(later.baseline.getFullYear()-safe.baseline.getFullYear())*12+later.baseline.getMonth()-safe.baseline.getMonth();
+ roundRect(c,46,875,988,170,24,months>0?'#7f1420':'#172033');c.fillStyle='#fff';c.font='900 35px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(months>0?`晚 ${delayDays} 天送件，可能晚 ${months} 期`:`晚 ${delayDays} 天，試算仍為同一期`,78,930);c.font='600 23px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';wrapText(c,months>0?`現在送件預估 ${short(safe.payment)} 付款；延後送件可能順延至 ${short(later.payment)}，客戶拿到款項的時間也會跟著延後。`:`目前試算仍在同一期，預估付款日同為 ${short(safe.payment)}；提早完成仍可保留更多作業緩衝。`,78,978,920,36,2);
+ roundRect(c,46,1080,988,190,24,'#fff');c.fillStyle='#cf202f';c.font='900 24px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('客戶溝通重點',78,1125);c.fillStyle='#30394c';c.font='650 22px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';wrapText(c,$('#salesCopy').textContent,78,1168,920,34,3);
+ c.fillStyle='#7b8494';c.font='500 17px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('本圖為時程估算，實際日期以保險公司及基金公司公告為準。',50,1320);
+ canvas.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`投保時程試算_${submit.getFullYear()-1911}-${submit.getMonth()+1}-${submit.getDate()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)},'image/png');
+}
+$('#calcBtn').onclick=calculate;$('#todayBtn').onclick=()=>{setToday();calculate()};$('#day').onchange=calculate;
+$('#delayPills').onclick=e=>{if(!e.target.dataset.days)return;delayDays=Number(e.target.dataset.days);$$('#delayPills button').forEach(b=>b.classList.toggle('active',b===e.target));calculate()};
+$('#copyBtn').onclick=async()=>{await navigator.clipboard.writeText($('#salesCopy').textContent);const b=$('#copyBtn');b.textContent='已複製';setTimeout(()=>b.textContent='複製說明文字',1400)};
+$('#imageBtn').onclick=exportImage;
+$('#resetSchedule').onclick=()=>{scheduleDays=defaultSchedule();localStorage.removeItem('policySchedule116-v2');renderSchedule();calculate()};
+initDateSelectors();renderSchedule();calculate();
+</script>
+</body>
+</html>
