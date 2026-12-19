@@ -13,7 +13,9 @@
 - 客戶溝通話術
 - PNG 圖片匯出
 - 列印／PDF
-- iPhone 與桌面響應式介面
+- iPhone、iPad、Mac 與 Android 響應式介面
+- 可安裝為 PWA，加入主畫面或 Dock
+- Service Worker 離線開啟
 
 ## 基準日資料
 

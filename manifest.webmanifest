@@ -1,0 +1,16 @@
+{
+  "name": "投保時程與配息期別試算器",
+  "short_name": "投保時程試算",
+  "description": "試算送件、契撤、投資配置、基準日與預估付款日",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f6f8",
+  "theme_color": "#b41427",
+  "icons": [
+    {"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}
