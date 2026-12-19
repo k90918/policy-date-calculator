@@ -126,25 +126,18 @@ function calculate(){let submit=selectedDate();let min=Math.max(1,Number($('#min
 function roundRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function wrapText(ctx,text,x,y,maxWidth,lineHeight,maxLines=99){const chars=[...text];let line='',lines=[];for(const ch of chars){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch}else line=test}if(line)lines.push(line);if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+'…'}lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight));return y+lines.length*lineHeight}
 function exportImage(){
- if(!lastCalculation)calculate();const {submit,min,max,fast,safe,later,delayDays}=lastCalculation;
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1120;const c=canvas.getContext('2d');
- c.fillStyle='#f5f6f8';c.fillRect(0,0,1080,1120);
- const g=c.createLinearGradient(0,0,1080,360);g.addColorStop(0,'#991324');g.addColorStop(.62,'#cf2939');g.addColorStop(1,'#e55b50');c.fillStyle=g;c.fillRect(0,0,1080,330);
- c.fillStyle='rgba(255,255,255,.10)';c.beginPath();c.arc(970,40,230,0,Math.PI*2);c.fill();
- c.fillStyle='#fff';c.font='800 30px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('投保進度 × 配息期別',64,76);
- c.font='900 57px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('早幾天送件，',64,160);c.fillText('可能就不必多等一個月',64,230);
- c.font='500 23px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillStyle='rgba(255,255,255,.88)';c.fillText(`送件日：${fmt(submit,false)}｜預估作業 ${min}～${max} 天`,64,286);
- roundRect(c,46,366,988,260,26,'#fff');
- c.fillStyle='#667085';c.font='700 22px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('保守情境預估',78,416);
- c.fillStyle='#cf202f';c.font='900 50px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(`可望趕上 ${monthLabel(safe.baseline)}`,78,486);
- c.fillStyle='#172033';c.font='700 24px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
- c.fillText(`簽收回條交回　${fmt(safe.returned,false)}`,78,544);c.fillText(`首次投資配置　${fmt(safe.allocation,false)}　｜　預估付款 ${fmt(safe.payment,false)}`,78,586);
+ if(!lastCalculation)calculate();const {submit,safe}=lastCalculation;
+ const canvas=document.createElement('canvas');canvas.width=1400;canvas.height=680;const c=canvas.getContext('2d');
+ c.fillStyle='#f4f5f8';c.fillRect(0,0,1400,680);
+ roundRect(c,64,20,1272,330,38,'#fff');
+ c.fillStyle='#667085';c.font='800 28px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('保守情境預估',105,84);
+ c.fillStyle='#d7192d';c.font='900 57px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(`可望趕上 ${monthLabel(safe.baseline)}`,105,168);
+ c.fillStyle='#101828';c.font='800 29px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+ c.fillText('簽收回條交回',105,246);c.fillText(fmt(safe.returned,false),320,246);
+ c.fillText('首次投資配置',105,302);c.fillText(fmt(safe.allocation,false),320,302);c.fillText('｜',650,302);c.fillText('預估付款',700,302);c.fillText(fmt(safe.payment,false),850,302);
  const labels=['送件','回條交回','契撤屆滿','首次配置','基準日','付款日'],dates=[submit,safe.returned,safe.rescission,safe.allocation,safe.baseline,safe.payment];
- const startX=82,gap=183,lineY=715;c.strokeStyle='#efc2c7';c.lineWidth=7;c.beginPath();c.moveTo(startX,lineY);c.lineTo(startX+gap*5,lineY);c.stroke();
- labels.forEach((label,i)=>{const x=startX+gap*i;c.fillStyle='#fff';c.beginPath();c.arc(x,lineY,29,0,Math.PI*2);c.fill();c.strokeStyle='#cf202f';c.lineWidth=5;c.stroke();c.fillStyle='#cf202f';c.font='900 21px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.textAlign='center';c.fillText(String(i+1),x,lineY+8);c.fillStyle='#172033';c.font='800 20px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(label,x,lineY+62);c.fillStyle='#cf202f';c.font='900 22px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(short(dates[i]),x,lineY+96)});c.textAlign='left';
- const months=(later.baseline.getFullYear()-safe.baseline.getFullYear())*12+later.baseline.getMonth()-safe.baseline.getMonth();
- roundRect(c,46,875,988,170,24,months>0?'#7f1420':'#172033');c.fillStyle='#fff';c.font='900 35px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(months>0?`晚 ${delayDays} 天送件，可能晚 ${months} 期`:`晚 ${delayDays} 天，試算仍為同一期`,78,930);c.font='600 23px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';wrapText(c,months>0?`現在送件預估 ${short(safe.payment)} 付款；延後送件可能順延至 ${short(later.payment)}，客戶拿到款項的時間也會跟著延後。`:`目前試算仍在同一期，預估付款日同為 ${short(safe.payment)}；提早完成仍可保留更多作業緩衝。`,78,978,920,36,2);
- c.fillStyle='#7b8494';c.font='500 17px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('本圖為時程估算，實際日期以保險公司及基金公司公告為準。',50,1090);
+ const startX=110,gap=236,lineY=462;c.strokeStyle='#efbdc3';c.lineWidth=8;c.beginPath();c.moveTo(startX,lineY);c.lineTo(startX+gap*5,lineY);c.stroke();
+ labels.forEach((label,i)=>{const x=startX+gap*i;c.fillStyle='#fff';c.beginPath();c.arc(x,lineY,38,0,Math.PI*2);c.fill();c.strokeStyle='#d7192d';c.lineWidth=5;c.stroke();c.fillStyle='#d7192d';c.font='900 25px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.textAlign='center';c.fillText(String(i+1),x,lineY+9);c.fillStyle='#101828';c.font='800 25px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(label,x,lineY+82);c.fillStyle='#d7192d';c.font='900 27px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(short(dates[i]),x,lineY+126)});c.textAlign='left';
  canvas.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`投保時程試算_${submit.getFullYear()-1911}-${submit.getMonth()+1}-${submit.getDate()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)},'image/png');
 }
 $('#calcBtn').onclick=calculate;$('#todayBtn').onclick=()=>{setToday();calculate()};$('#day').onchange=calculate;
@@ -166,7 +159,7 @@ $('#installBtn').onclick=async()=>{if(deferredInstallPrompt){deferredInstallProm
 $('#deviceTabs').onclick=e=>{if(e.target.dataset.device)showInstallSteps(e.target.dataset.device)};
 $('#modalClose').onclick=()=>$('#installModal').classList.remove('show');$('#installModal').onclick=e=>{if(e.target===$('#installModal'))$('#installModal').classList.remove('show')};
 showInstallSteps(detectedDevice());
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=5').then(()=>navigator.serviceWorker.ready).then(()=>$('#offlineReady').classList.add('show')).catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=6').then(()=>navigator.serviceWorker.ready).then(()=>$('#offlineReady').classList.add('show')).catch(()=>{})}
 </script>
 </body>
 </html>
