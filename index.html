@@ -113,13 +113,13 @@ function scenario(submit,days){const returned=addDays(submit,days);const resciss
 function calculate(){let submit=selectedDate();let min=Math.max(1,Number($('#minDays').value)||15),max=Math.max(min,Number($('#maxDays').value)||20);$('#maxDays').value=max;const fast=scenario(submit,min),safe=scenario(submit,max),later=scenario(addDays(submit,delayDays),max);
  lastCalculation={submit,min,max,fast,safe,later,delayDays};
  $('#returnRange').textContent=`${short(fast.returned)} ～ ${short(safe.returned)}`;
- $('#allocationSummary').textContent=`保守估計首次投資配置：${fmt(safe.allocation)}；可望趕上 ${monthLabel(safe.baseline)}，預估付款日為 ${fmt(safe.payment)}。`;
+ $('#allocationSummary').textContent=`保守估計首次投資配置：${fmt(safe.allocation)}；可望趕上 ${monthLabel(safe.baseline)}，預估入帳日為 ${fmt(safe.payment)}。`;
  const prev=baselines().filter(x=>x<safe.baseline).pop();const missDays=prev?Math.round((safe.allocation-prev)/MS):null;
  $('#urgency').textContent=missDays!==null&&missDays<=10?`注意：保守情境的配置日比前一期基準日晚 ${missDays} 天，代表本次可能已晚一期。`:`目前保守情境可望趕上 ${short(safe.baseline)} 基準日；若流程延誤，仍可能順延至下一期。`;
- const steps=[['送件日',submit,'開始核保流程'],['簽收回條交回',safe.returned,`預估 ${min}～${max} 天`],['契撤期屆滿',safe.rescission,'交回翌日起算 10 個日曆日'],['首次投資配置',safe.allocation,'以次一平日估算'],['目標基準日',safe.baseline,'配置日需不晚於基準日'],['預估付款日',safe.payment,'基準日後第 14 個日曆日']];
+ const steps=[['送件日',submit,'開始核保流程'],['簽收回條交回',safe.returned,`預估 ${min}～${max} 天`],['契撤期屆滿',safe.rescission,'交回翌日起算 10 個日曆日'],['首次投資配置',safe.allocation,'以次一平日估算'],['目標基準日',safe.baseline,'配置日需不晚於基準日'],['預估入帳',safe.payment,'基準日後第 14 個日曆日']];
  $('#timeline').innerHTML=steps.map((s,i)=>`<div class="step"><div class="dot">${i+1}</div><strong>${s[0]}</strong><time>${short(s[1])}</time><small>${s[2]}</small></div>`).join('');
- $('#nowPeriod').textContent=monthLabel(safe.baseline);$('#nowDetail').textContent=`預估配置 ${fmt(safe.allocation,false)}，基準日 ${fmt(safe.baseline,false)}，付款日 ${fmt(safe.payment,false)}`;
- $('#laterTitle').textContent=`晚 ${delayDays} 天送件`;$('#laterPeriod').textContent=monthLabel(later.baseline);$('#laterDetail').textContent=`預估配置 ${fmt(later.allocation,false)}，基準日 ${fmt(later.baseline,false)}，付款日 ${fmt(later.payment,false)}`;
+ $('#nowPeriod').textContent=monthLabel(safe.baseline);$('#nowDetail').textContent=`預估配置 ${fmt(safe.allocation,false)}，基準日 ${fmt(safe.baseline,false)}，入帳日 ${fmt(safe.payment,false)}`;
+ $('#laterTitle').textContent=`晚 ${delayDays} 天送件`;$('#laterPeriod').textContent=monthLabel(later.baseline);$('#laterDetail').textContent=`預估配置 ${fmt(later.allocation,false)}，基準日 ${fmt(later.baseline,false)}，入帳日 ${fmt(later.payment,false)}`;
  const months=(later.baseline.getFullYear()-safe.baseline.getFullYear())*12+later.baseline.getMonth()-safe.baseline.getMonth();
  const diff=$('#diff');if(months>0){diff.classList.add('show');$('#diffTitle').textContent=`晚 ${delayDays} 天，可能晚 ${months} 期`;$('#diffText').textContent=`若客戶延後送件，預估基準日將由 ${short(safe.baseline)} 順延至 ${short(later.baseline)}，資金投入與後續收益分配時間也可能跟著延後。`}else{diff.classList.remove('show')}
 }
@@ -131,11 +131,11 @@ function exportImage(){
  c.fillStyle='#f4f5f8';c.fillRect(0,0,1400,680);
  roundRect(c,64,20,1272,330,38,'#fff');
  c.fillStyle='#667085';c.font='800 28px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText('保守情境預估',105,84);
- c.fillStyle='#d7192d';c.font='900 57px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(`可望趕上 ${monthLabel(safe.baseline)}`,105,168);
+ c.fillStyle='#d7192d';c.font='900 57px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(`預估入帳 ${fmt(safe.payment,false)}`,105,168);
  c.fillStyle='#101828';c.font='800 29px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
  c.fillText('簽收回條交回',105,246);c.fillText(fmt(safe.returned,false),320,246);
- c.fillText('首次投資配置',105,302);c.fillText(fmt(safe.allocation,false),320,302);c.fillText('｜',650,302);c.fillText('預估付款',700,302);c.fillText(fmt(safe.payment,false),850,302);
- const labels=['送件','回條交回','契撤屆滿','首次配置','基準日','付款日'],dates=[submit,safe.returned,safe.rescission,safe.allocation,safe.baseline,safe.payment];
+ c.fillText('首次投資配置',105,302);c.fillText(fmt(safe.allocation,false),320,302);c.fillText('｜',650,302);c.fillText('可望趕上',700,302);c.fillText(monthLabel(safe.baseline),850,302);
+ const labels=['送件','回條交回','契撤屆滿','首次配置','基準日','預估入帳'],dates=[submit,safe.returned,safe.rescission,safe.allocation,safe.baseline,safe.payment];
  const startX=110,gap=236,lineY=462;c.strokeStyle='#efbdc3';c.lineWidth=8;c.beginPath();c.moveTo(startX,lineY);c.lineTo(startX+gap*5,lineY);c.stroke();
  labels.forEach((label,i)=>{const x=startX+gap*i;c.fillStyle='#fff';c.beginPath();c.arc(x,lineY,38,0,Math.PI*2);c.fill();c.strokeStyle='#d7192d';c.lineWidth=5;c.stroke();c.fillStyle='#d7192d';c.font='900 25px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.textAlign='center';c.fillText(String(i+1),x,lineY+9);c.fillStyle='#101828';c.font='800 25px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(label,x,lineY+82);c.fillStyle='#d7192d';c.font='900 27px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(short(dates[i]),x,lineY+126)});c.textAlign='left';
  canvas.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`投保時程試算_${submit.getFullYear()-1911}-${submit.getMonth()+1}-${submit.getDate()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)},'image/png');
@@ -159,7 +159,7 @@ $('#installBtn').onclick=async()=>{if(deferredInstallPrompt){deferredInstallProm
 $('#deviceTabs').onclick=e=>{if(e.target.dataset.device)showInstallSteps(e.target.dataset.device)};
 $('#modalClose').onclick=()=>$('#installModal').classList.remove('show');$('#installModal').onclick=e=>{if(e.target===$('#installModal'))$('#installModal').classList.remove('show')};
 showInstallSteps(detectedDevice());
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=6').then(()=>navigator.serviceWorker.ready).then(()=>$('#offlineReady').classList.add('show')).catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=7').then(()=>navigator.serviceWorker.ready).then(()=>$('#offlineReady').classList.add('show')).catch(()=>{})}
 </script>
 </body>
 </html>
