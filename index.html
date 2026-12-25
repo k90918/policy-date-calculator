@@ -18,6 +18,7 @@
 .install-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.install-btn{background:#fff;color:#a80f20;border:0;border-radius:12px;padding:11px 16px;font-weight:900;cursor:pointer}.install-note{font-size:12px;opacity:.82}.modal-backdrop{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,18,30,.62);backdrop-filter:blur(5px)}.modal-backdrop.show{display:flex}.install-modal{width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.3)}.install-modal h2{margin:0 0 8px}.device-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}.device-tabs button{border:1px solid #d8dce5;background:#fff;border-radius:999px;padding:8px 12px;font-weight:800;cursor:pointer}.device-tabs button.active{background:#fff1f2;border-color:var(--red);color:var(--red)}.install-steps{margin:0;padding-left:22px}.install-steps li{margin:10px 0}.modal-close{float:right;border:0;background:#f0f1f4;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}.offline-ready{display:none;margin-top:10px;font-size:12px;font-weight:800;color:#e7ffe9}.offline-ready.show{display:block}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;padding:4px 2px}.topbar h1{font-size:clamp(21px,4vw,29px);margin:0}.topbar-actions{display:flex;align-items:center;gap:8px}.topbar .install-btn{background:#fff;color:var(--red);border:1px solid #e6aab1;padding:9px 13px}.topbar .offline-ready{color:var(--green);margin:0}.output-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.output-actions .btn{padding:10px 15px}@media(max-width:600px){.topbar{align-items:flex-start}.topbar-actions{flex-direction:column;align-items:flex-end}.topbar .install-btn{font-size:12px;padding:8px 10px}}
 .product-select{width:100%;border:1px solid #d8dce5;background:#fff;border-radius:12px;padding:12px;font:inherit;color:var(--ink);margin-bottom:5px}.product-note{min-height:38px;margin-bottom:14px}.fund-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#eef7f4;color:#0c6a53;font-size:11px;font-weight:900;margin-right:6px}
+.account-wrap{margin:10px 0 12px}.account-wrap[hidden]{display:none}.account-wrap .product-select{margin:0}.account-hint{margin-top:5px;font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -38,6 +39,11 @@
         <option value="allianz">安聯收益成長基金</option>
       </select>
       <div class="helper product-note" id="productNote"></div>
+      <div class="account-wrap" id="mandateAccountWrap">
+        <label class="label" for="mandateAccount">全委投資標的代碼</label>
+        <select class="product-select" id="mandateAccount"></select>
+        <div class="account-hint" id="mandateAccountHint"></div>
+      </div>
       <label class="label">送件日（民國年）</label>
       <div class="date-row">
         <div class="date-box"><select id="rocYear"></select><span>年</span></div>
@@ -83,7 +89,7 @@
 
   <details class="card settings" id="scheduleSettings">
     <summary>進階設定：全委民國 116 年每月基準日</summary>
-    <div class="helper">目前已依你提供的全年表格預填：1/8、2/9、3/9、4/8、5/8、6/8、7/8、8/8、9/8、10/8、11/9、12/8。仍可依公司最新通知個別修正。</div>
+    <div class="helper">民國116年1月與2月已依「類全委撥回入帳通知」更新為1/8及2/11；其餘月份沿用原表格，可依公司最新通知修正。</div>
     <div class="schedule" id="schedule"></div>
     <div class="actions"><button class="btn secondary" id="resetSchedule">恢復預設</button></div>
   </details>
@@ -112,11 +118,18 @@ function initDateSelectors(){const y=$('#rocYear'),m=$('#month');for(let r=114;r
 function fillDays(){const y=Number($('#rocYear').value)+1911,m=Number($('#month').value),old=Number($('#day').value)||1,max=new Date(y,m,0).getDate();$('#day').innerHTML='';for(let i=1;i<=max;i++)$('#day').add(new Option(i,i));$('#day').value=Math.min(old,max)}
 function setToday(){const t=new Date();$('#rocYear').value=t.getFullYear()-1911;$('#month').value=t.getMonth()+1;fillDays();$('#day').value=t.getDate()}
 function selectedDate(){return noonDate(Number($('#rocYear').value)+1911,Number($('#month').value),Number($('#day').value))}
-function defaultSchedule(){return [8,9,9,8,8,8,8,8,8,8,9,8]}
-let scheduleDays=JSON.parse(localStorage.getItem('policySchedule116-v2')||'null')||defaultSchedule();
-function renderSchedule(){const box=$('#schedule');box.innerHTML='';scheduleDays.forEach((v,i)=>{const row=document.createElement('label');row.className='month';row.innerHTML=`<span>${i+1} 月基準日</span><span><input type="number" min="1" max="31" value="${v}" data-i="${i}"> 日</span>`;box.append(row)});$$('#schedule input').forEach(el=>el.onchange=()=>{scheduleDays[Number(el.dataset.i)]=Number(el.value);localStorage.setItem('policySchedule116-v2',JSON.stringify(scheduleDays));calculate()})}
+function defaultSchedule(){return [8,11,9,8,8,8,8,8,8,8,9,8]}
+let scheduleDays=JSON.parse(localStorage.getItem('policySchedule116-v3')||'null')||defaultSchedule();
+function renderSchedule(){const box=$('#schedule');box.innerHTML='';scheduleDays.forEach((v,i)=>{const row=document.createElement('label');row.className='month';row.innerHTML=`<span>${i+1} 月基準日</span><span><input type="number" min="1" max="31" value="${v}" data-i="${i}"> 日</span>`;box.append(row)});$$('#schedule input').forEach(el=>el.onchange=()=>{scheduleDays[Number(el.dataset.i)]=Number(el.value);localStorage.setItem('policySchedule116-v3',JSON.stringify(scheduleDays));calculate()})}
 function isoDate(s){const [y,m,d]=s.split('-').map(Number);return noonDate(y,m,d)}
 function fundEntry(periodMonth,baseline,exDate,depositStart,depositEnd=depositStart){return{periodYear:2027,periodMonth,baseline:isoDate(baseline),exDate:exDate?isoDate(exDate):null,payment:isoDate(depositStart),paymentEnd:isoDate(depositEnd)}}
+const MANDATE_ACCOUNTS=[
+ {code:'MBR00010',name:'A+環球多元配置（霸菱）',group:'early'},{code:'MBR00020',name:'好債有你（霸菱）',group:'early'},{code:'MBR00022',name:'好債有你-A1（霸菱）',group:'early'},
+ {code:'MDI00010',name:'鑫穩健（安聯）',group:'late'},{code:'MDI00012',name:'鑫穩健-A1（安聯）',group:'late'},{code:'MFD00010',name:'環球總報酬（富達）',group:'late'},
+ {code:'MFD00020',name:'環球策略2.0（富達）',group:'late'},{code:'MFD00022',name:'環球策略2.0-A1（富達）',group:'late'},{code:'MFK00010',name:'鑫收益（富蘭克林）',group:'late'},
+ {code:'MFK00012',name:'鑫收益-A1（富蘭克林）',group:'late'},{code:'MHY00020',name:'金債穩（宏遠）',group:'early'},{code:'MNN00010',name:'十全十美（野村）',group:'late'},
+ {code:'MSC00010',name:'環球365（施羅德）',group:'late'},{code:'MSC00012',name:'環球365-A1（施羅德）',group:'late'},{code:'MSN00110',name:'e指穩-A1（復華）',group:'early'}
+];
 const FUND_CONFIGS={
  mandate:{short:'全委',name:'全委',note:'沿用原全委基準日與基準日後第 14 個日曆日入帳規則。'},
  franklin:{short:'富蘭克林',name:'富蘭克林全球穩定月收益 A(Mdis)股－月配息',note:'依民國 116 年官方基準日、除息日及預估入帳區間試算。',entries:[
@@ -134,16 +147,18 @@ const FUND_CONFIGS={
 };
 function selectedFundKey(){return $('#productSelect').value}
 function selectedFund(){return FUND_CONFIGS[selectedFundKey()]}
-function mandateEntries(){const rows=[];for(const year of [2027,2028])scheduleDays.forEach((d,i)=>{const baseline=noonDate(year,i+1,d),payment=addDays(baseline,14);rows.push({periodYear:year,periodMonth:i+1,baseline,exDate:null,payment,paymentEnd:payment})});return rows}
+function initMandateAccounts(){const select=$('#mandateAccount');MANDATE_ACCOUNTS.forEach(a=>select.add(new Option(`${a.code}｜${a.name}`,a.code)));select.value=localStorage.getItem('mandateAccountCode')||'MFK00010'}
+function selectedMandateAccount(){return MANDATE_ACCOUNTS.find(a=>a.code===$('#mandateAccount').value)||MANDATE_ACCOUNTS[0]}
+function mandateEntries(){const rows=[],account=selectedMandateAccount();scheduleDays.forEach((d,i)=>{const baseline=noonDate(2027,i+1,d);let exDate=null,payment=addDays(baseline,14);if(i===0){exDate=noonDate(2027,1,11);payment=noonDate(2027,1,account.group==='early'?22:25)}if(i===1){exDate=noonDate(2027,2,12);payment=noonDate(2027,2,account.group==='early'?25:26)}rows.push({periodYear:2027,periodMonth:i+1,baseline,exDate,payment,paymentEnd:payment})});scheduleDays.forEach((d,i)=>{const baseline=noonDate(2028,i+1,d),payment=addDays(baseline,14);rows.push({periodYear:2028,periodMonth:i+1,baseline,exDate:null,payment,paymentEnd:payment})});return rows}
 function currentEntries(){return selectedFundKey()==='mandate'?mandateEntries():selectedFund().entries}
 function firstEntryOnOrAfter(date){return currentEntries().find(e=>e.baseline>=date)||null}
 function periodLabel(s){return s?`民國 ${s.periodYear-1911} 年 ${s.periodMonth} 月期`:'—'}
 function depositText(s){if(!s||!s.payment)return'—';if(s.payment.getTime()===s.paymentEnd.getTime())return fmt(s.payment,false);if(s.payment.getFullYear()===s.paymentEnd.getFullYear()&&s.payment.getMonth()===s.paymentEnd.getMonth())return`${fmt(s.payment,false)}～${s.paymentEnd.getMonth()+1} 月 ${s.paymentEnd.getDate()} 日`;return`${fmt(s.payment,false)}～${fmt(s.paymentEnd,false)}`}
 function shortDeposit(s){if(!s||!s.payment)return'—';return s.payment.getTime()===s.paymentEnd.getTime()?short(s.payment):`${short(s.payment)}～${short(s.paymentEnd)}`}
 function scenario(submit,days){const returned=addDays(submit,days);const rescission=addDays(returned,10);const allocation=nextWeekday(addDays(rescission,1));const entry=firstEntryOnOrAfter(allocation);return{submit,returned,rescission,allocation,...(entry||{periodYear:null,periodMonth:null,baseline:null,exDate:null,payment:null,paymentEnd:null})}}
-function updateProductUI(){const fund=selectedFund();$('#productNote').innerHTML=`<span class="fund-tag">${fund.short}</span>${fund.note}`;$('#scheduleSettings').hidden=selectedFundKey()!=='mandate'}
+function updateProductUI(){const fund=selectedFund(),isMandate=selectedFundKey()==='mandate';$('#mandateAccountWrap').hidden=!isMandate;$('#scheduleSettings').hidden=!isMandate;if(isMandate){const account=selectedMandateAccount();$('#productNote').innerHTML=`<span class="fund-tag">全委</span>依投資標的代碼自動判斷民國116年1月與2月的正確入帳日。`;$('#mandateAccountHint').textContent=`目前選擇：${account.code} ${account.name}｜1月預估入帳 ${account.group==='early'?'1/22':'1/25'}，2月預估入帳 ${account.group==='early'?'2/25':'2/26'}`}else{$('#productNote').innerHTML=`<span class="fund-tag">${fund.short}</span>${fund.note}`}}
 function calculate(){let submit=selectedDate();let min=Math.max(1,Number($('#minDays').value)||15),max=Math.max(min,Number($('#maxDays').value)||20);$('#maxDays').value=max;const fast=scenario(submit,min),safe=scenario(submit,max),later=scenario(addDays(submit,delayDays),max),fund=selectedFund();
- lastCalculation={submit,min,max,fast,safe,later,delayDays,fund,fundKey:selectedFundKey()};
+ lastCalculation={submit,min,max,fast,safe,later,delayDays,fund,fundKey:selectedFundKey(),account:selectedFundKey()==='mandate'?selectedMandateAccount():null};
  $('#returnRange').textContent=`${short(fast.returned)} ～ ${short(safe.returned)}`;
  if(!safe.baseline){$('#allocationSummary').textContent=`【${fund.short}】首次配置日已超出民國 116 年官方時程表範圍。`;$('#urgency').textContent='請取得下一年度正式基準日與預估入帳表後再試算。';$('#timeline').innerHTML='';$('#nowPeriod').textContent='超出公告範圍';$('#nowDetail').textContent='—';$('#laterPeriod').textContent='—';$('#laterDetail').textContent='—';$('#diff').classList.remove('show');return}
  const exText=safe.exDate?`，除息日 ${fmt(safe.exDate,false)}`:'';
@@ -161,11 +176,11 @@ function roundRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,
 function wrapText(ctx,text,x,y,maxWidth,lineHeight,maxLines=99){const chars=[...text];let line='',lines=[];for(const ch of chars){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch}else line=test}if(line)lines.push(line);if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+'…'}lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight));return y+lines.length*lineHeight}
 function fitFont(ctx,text,maxWidth,start=57,min=38,weight=900){let size=start;do{ctx.font=`${weight} ${size}px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif`;if(ctx.measureText(text).width<=maxWidth)break;size--}while(size>min);return size}
 function exportImage(){
- if(!lastCalculation)calculate();const {submit,safe,fund}=lastCalculation;if(!safe.baseline)return;
+ if(!lastCalculation)calculate();const {submit,safe,fund,fundKey,account}=lastCalculation;if(!safe.baseline)return;
  const canvas=document.createElement('canvas');canvas.width=1400;canvas.height=680;const c=canvas.getContext('2d');
  c.fillStyle='#f4f5f8';c.fillRect(0,0,1400,680);
  roundRect(c,64,20,1272,330,38,'#fff');
- c.fillStyle='#667085';c.font='800 28px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(`保守情境預估｜${fund.short}`,105,84);
+ const exportName=fundKey==='mandate'?`全委 ${account.code}`:fund.short;c.fillStyle='#667085';c.font='800 28px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(`保守情境預估｜${exportName}`,105,84);
  const headline=`預估入帳 ${depositText(safe)}`;c.fillStyle='#d7192d';fitFont(c,headline,1190,57,38);c.fillText(headline,105,168);
  c.fillStyle='#101828';c.font='800 29px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
  c.fillText('簽收回條交回',105,246);c.fillText(fmt(safe.returned,false),320,246);
@@ -173,14 +188,15 @@ function exportImage(){
  const labels=['送件','回條交回','契撤屆滿','首次配置','基準日','預估入帳'],dates=[short(submit),short(safe.returned),short(safe.rescission),short(safe.allocation),short(safe.baseline),shortDeposit(safe)];
  const startX=110,gap=236,lineY=462;c.strokeStyle='#efbdc3';c.lineWidth=8;c.beginPath();c.moveTo(startX,lineY);c.lineTo(startX+gap*5,lineY);c.stroke();
  labels.forEach((label,i)=>{const x=startX+gap*i;c.fillStyle='#fff';c.beginPath();c.arc(x,lineY,38,0,Math.PI*2);c.fill();c.strokeStyle='#d7192d';c.lineWidth=5;c.stroke();c.fillStyle='#d7192d';c.font='900 25px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.textAlign='center';c.fillText(String(i+1),x,lineY+9);c.fillStyle='#101828';c.font='800 25px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';c.fillText(label,x,lineY+82);c.fillStyle='#d7192d';fitFont(c,dates[i],190,27,20);c.fillText(dates[i],x,lineY+126)});c.textAlign='left';
- canvas.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${fund.short}_投保時程試算_${submit.getFullYear()-1911}-${submit.getMonth()+1}-${submit.getDate()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)},'image/png');
+ canvas.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${fundKey==='mandate'?account.code:fund.short}_投保時程試算_${submit.getFullYear()-1911}-${submit.getMonth()+1}-${submit.getDate()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)},'image/png');
 }
 $('#calcBtn').onclick=calculate;$('#todayBtn').onclick=()=>{setToday();calculate()};$('#day').onchange=calculate;
 $('#delayPills').onclick=e=>{if(!e.target.dataset.days)return;delayDays=Number(e.target.dataset.days);$$('#delayPills button').forEach(b=>b.classList.toggle('active',b===e.target));calculate()};
 $('#imageBtn').onclick=exportImage;
-$('#resetSchedule').onclick=()=>{scheduleDays=defaultSchedule();localStorage.removeItem('policySchedule116-v2');renderSchedule();calculate()};
+$('#resetSchedule').onclick=()=>{scheduleDays=defaultSchedule();localStorage.removeItem('policySchedule116-v3');renderSchedule();calculate()};
 $('#productSelect').onchange=()=>{updateProductUI();calculate()};
-initDateSelectors();renderSchedule();updateProductUI();calculate();
+$('#mandateAccount').onchange=()=>{localStorage.setItem('mandateAccountCode',$('#mandateAccount').value);updateProductUI();calculate()};
+initDateSelectors();initMandateAccounts();renderSchedule();updateProductUI();calculate();
 
 let deferredInstallPrompt=null;
 const installInstructions={
@@ -195,7 +211,7 @@ $('#installBtn').onclick=async()=>{if(deferredInstallPrompt){deferredInstallProm
 $('#deviceTabs').onclick=e=>{if(e.target.dataset.device)showInstallSteps(e.target.dataset.device)};
 $('#modalClose').onclick=()=>$('#installModal').classList.remove('show');$('#installModal').onclick=e=>{if(e.target===$('#installModal'))$('#installModal').classList.remove('show')};
 showInstallSteps(detectedDevice());
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=8').then(()=>navigator.serviceWorker.ready).then(()=>$('#offlineReady').classList.add('show')).catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=9').then(()=>navigator.serviceWorker.ready).then(()=>$('#offlineReady').classList.add('show')).catch(()=>{})}
 </script>
 </body>
 </html>

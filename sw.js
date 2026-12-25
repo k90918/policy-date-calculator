@@ -1,4 +1,4 @@
-const CACHE = 'policy-date-calculator-v8';
+const CACHE = 'policy-date-calculator-v9';
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 
 self.addEventListener('install', event => {
